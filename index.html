@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Proficiency Map 2026 | Interactive Sketch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Kalam:wght@300;400;700&family=Indie+Flower&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sketch-black: #2d3436;
+            --paper-white: #fdfdfd;
+            --pen-blue: #0984e3;
+            --pen-purple: #6c5ce7;
+            --sticky-yellow: #fff740;
+            --sticky-blue: #81ecec;
+        }
+
+        body {
+            font-family: 'Kalam', cursive;
+            background-color: #e5e5e5;
+            background-image: radial-gradient(#d1d1d1 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--sketch-black);
+            padding: 20px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Architects Daughter', cursive;
+        }
+
+        .paper-sheet {
+            background: var(--paper-white);
+            box-shadow: 10px 10px 0px rgba(0,0,0,0.1);
+            border: 2px solid var(--sketch-black);
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px;
+            position: relative;
+        }
+
+        .mapping-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 80px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 768px) {
+            .mapping-row {
+                grid-template-columns: 1fr;
+                gap: 60px;
+            }
+        }
+
+        /* Hand-drawn box effect */
+        .sketch-box {
+            border: 2px solid var(--sketch-black);
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            padding: 25px;
+            position: relative;
+            background: white;
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .operator-box { border-color: var(--pen-blue); color: var(--pen-blue); }
+        .architect-box { border-color: var(--pen-purple); color: var(--pen-purple); }
+
+        /* Sticky Note Styles */
+        .sticky-note {
+            position: absolute;
+            width: 140px;
+            padding: 10px;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+            border: 1px solid rgba(0,0,0,0.1);
+            font-family: 'Indie Flower', cursive;
+            color: #333;
+        }
+
+        .note-yellow {
+            background: var(--sticky-yellow);
+            bottom: -20px;
+            right: -15px;
+            transform: rotate(-2deg);
+        }
+
+        .note-blue {
+            background: var(--sticky-blue);
+            bottom: -20px;
+            left: -15px;
+            transform: rotate(2deg);
+        }
+
+        .sticky-note.expanded {
+            width: 96%;
+            height: 90%;
+            bottom: 5%;
+            left: 2% !important;
+            right: 2% !important;
+            transform: rotate(0deg);
+            z-index: 50;
+            cursor: default;
+            padding: 25px;
+        }
+
+        .sticky-note .details {
+            display: none;
+            margin-top: 10px;
+            font-size: 1rem;
+            line-height: 1.4;
+            border-top: 1px dashed rgba(0,0,0,0.2);
+            padding-top: 15px;
+        }
+
+        .sticky-note.expanded .details {
+            display: block;
+        }
+
+        .sticky-note .close-btn {
+            display: none;
+            position: absolute;
+            top: 5px;
+            right: 15px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .sticky-note.expanded .close-btn {
+            display: block;
+        }
+
+        .tool-tag {
+            font-family: 'Indie Flower', cursive;
+            display: inline-block;
+            margin: 2px;
+            padding: 1px 6px;
+            border: 1px solid currentColor;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            background: rgba(255,255,255,0.8);
+        }
+
+        .lane-header {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 3px double var(--sketch-black);
+        }
+
+        .bridge-arrow {
+            position: absolute;
+            right: -45px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2.5rem;
+            color: var(--sketch-black);
+            opacity: 0.4;
+        }
+
+        .use-case-teaser {
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-decoration: underline;
+            text-align: center;
+            line-height: 1.2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="paper-sheet">
+        <!-- Title Section -->
+        <div class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">AI Proficiency Map (2026)</h1>
+            <p class="text-lg opacity-80">Click any <span class="bg-yellow-200 px-2">sticky note</span> to reveal real-world examples!</p>
+            <div class="mt-4 border-b-2 border-black w-32 mx-auto"></div>
+        </div>
+
+        <div class="relative">
+            <!-- Headers -->
+            <div class="hidden md:grid grid-cols-2 gap-12 mb-10">
+                <div class="lane-header text-blue-600">Using AI Apps (The Operator)</div>
+                <div class="lane-header text-purple-600">Building AI Systems (The Architect)</div>
+            </div>
+
+            <!-- ROW 1 -->
+            <div class="mapping-row">
+                <div class="sketch-box operator-box">
+                    <h3 class="font-bold text-xl mb-1 underline">Beginner: Frictionless</h3>
+                    <p class="text-sm mb-3">One-click magic. Simple generation.</p>
+                    <div class="mb-4">
+                        <span class="tool-tag">ChatGPT</span> <span class="tool-tag">Gemini</span> 
+                        <span class="tool-tag">Kling AI</span> <span class="tool-tag">Eleven Labs</span>
+                    </div>
+                    
+                    <!-- Yellow Note -->
+                    <div class="sticky-note note-yellow" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE A: Instant Multimedia</div>
+                        <div class="details">
+                            Simple conversations with ChatGPT, generating images/videos on Gemini using **Nano Banana** and **Veo**. Just a few clicks and let the AI do everything.
+                        </div>
+                    </div>
+                    <!-- Blue Note -->
+                    <div class="sticky-note note-blue" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE B: Deep Research</div>
+                        <div class="details">
+                            Using **Perplexity** or Gemini's **Deep Research Mode** to source real-time information and citations for a quick market overview without manual searching.
+                        </div>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center justify-center opacity-10 italic text-3xl">
+                    <i class="fas fa-pencil-alt"></i>
+                </div>
+            </div>
+
+            <!-- ROW 2: THE BRIDGE -->
+            <div class="mapping-row relative">
+                <!-- Intermediate Operator -->
+                <div class="sketch-box operator-box bg-blue-50">
+                    <div class="bridge-arrow hidden md:block">
+                        <i class="fas fa-arrow-right animate-pulse"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-1 underline">Intermediate: Contextual</h3>
+                    <p class="text-sm mb-3">Personalized apps & repeat tasks.</p>
+                    <div class="mb-4">
+                        <span class="tool-tag">Gemini Gems</span> <span class="tool-tag">Custom GPTs</span> 
+                        <span class="tool-tag">Canva Plugin</span>
+                    </div>
+                    
+                    <div class="sticky-note note-yellow" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE A: Targeted Context</div>
+                        <div class="details">
+                            Creating **Gems** for recurring work. Providing heavy context (brand voice, data sets) to get exact, professional-grade outputs every time.
+                        </div>
+                    </div>
+                    <div class="sticky-note note-blue" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE B: App Connections</div>
+                        <div class="details">
+                            Using the **Canva inside ChatGPT** connection to design specific social media assets using your internal API data or private image library.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Beginner Architect -->
+                <div class="sketch-box architect-box bg-purple-50">
+                    <h3 class="font-bold text-xl mb-1 underline">Beginner: Vibe Coding</h3>
+                    <p class="text-sm mb-3">Natural language app building.</p>
+                    <div class="mb-4">
+                        <span class="tool-tag">Lovable</span> <span class="tool-tag">AI Studio</span> 
+                        <span class="tool-tag">Simple Prompts</span>
+                    </div>
+
+                    <div class="sticky-note note-yellow" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE A: Standalone Apps</div>
+                        <div class="details">
+                            Making simple apps with natural language prompts using **Lovable**. The app runs within its ecosystem with no external API or MCP connections yet.
+                        </div>
+                    </div>
+                    <div class="sticky-note note-blue" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE B: Internal Dashboards</div>
+                        <div class="details">
+                            Describing a "Marketing Calculator" to **AI Studio** that takes user inputs and generates a logic-based PDF report based on static math rules.
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute left-1/2 -top-10 transform -translate-x-1/2 hidden md:block bg-white px-4 py-1 border-2 border-black rounded-full text-sm font-bold z-10 shadow-md">
+                    THE LOGIC OVERLAP
+                </div>
+            </div>
+
+            <!-- ROW 3 -->
+            <div class="mapping-row">
+                <!-- Advanced Operator -->
+                <div class="sketch-box operator-box">
+                    <h3 class="font-bold text-xl mb-1 underline">Advanced: Orchestration</h3>
+                    <p class="text-sm mb-3">Linking apps for production.</p>
+                    <div class="mb-4">
+                        <span class="tool-tag">Comet Browser</span> <span class="tool-tag">Google Sheets</span> 
+                    </div>
+
+                    <div class="sticky-note note-yellow" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE A: Production Ad Loop</div>
+                        <div class="details">
+                            Analyzing Google Maps reviews + competitor ads in **Comet**, then using that data to build content in Canva and feed results back to Gemini.
+                        </div>
+                    </div>
+                    <div class="sticky-note note-blue" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE B: Cross-Tab Analysis</div>
+                        <div class="details">
+                            Using **Comet Browser** to check information in one tab and automatically access Google Sheets in another tab to verify competitor pricing in real-time.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Intermediate Architect -->
+                <div class="sketch-box architect-box">
+                    <h3 class="font-bold text-xl mb-1 underline">Intermediate: Connected</h3>
+                    <p class="text-sm mb-3">Dynamic cross-app workflows.</p>
+                    <div class="mb-4">
+                        <span class="tool-tag">n8n.io</span> <span class="tool-tag">Make.com</span> 
+                        <span class="tool-tag">API/MCP Nodes</span>
+                    </div>
+
+                    <div class="sticky-note note-yellow" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE A: Workflow Nodes</div>
+                        <div class="details">
+                            Building workflows with multiple nodes and connections (API, MCP). Connecting to Gmail or Slack using **n8n** to automate task distribution.
+                        </div>
+                    </div>
+                    <div class="sticky-note note-blue" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE B: Social Automation</div>
+                        <div class="details">
+                            Connecting Instagram and Calendar via **Make.com**. AI reads the calendar, drafts a post, and uses an API node to schedule the content autonomously.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 4 -->
+            <div class="mapping-row">
+                <div class="hidden md:block"></div>
+                <div class="sketch-box architect-box border-dashed">
+                    <h3 class="font-bold text-xl mb-1 underline">Advanced: 1-Person SaaS</h3>
+                    <p class="text-sm mb-3">Full software & Multi-Agents.</p>
+                    <div class="mb-4">
+                        <span class="tool-tag">Orchestrators</span> <span class="tool-tag">SaaS Build</span>
+                    </div>
+
+                    <div class="sticky-note note-yellow" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE A: Multi-Agent SaaS</div>
+                        <div class="details">
+                            Building a complete software business. Learning multi-agent systems with orchestrators. Ensuring high-level security and software deployment.
+                        </div>
+                    </div>
+                    <div class="sticky-note note-blue" onclick="toggleNote(this)">
+                        <span class="close-btn">&times;</span>
+                        <div class="use-case-teaser">EXAMPLE B: Autonomous Ops</div>
+                        <div class="details">
+                            Building an orchestrator that manages "Worker Agents" for a 24/7 customer success department, handling data privacy and automated resolution logic.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 text-center text-sm opacity-60">
+            <p>Yellow Notes = Core Workflows | Blue Notes = Specialized Scenarios</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleNote(note) {
+            if (note.classList.contains('expanded')) return;
+
+            document.querySelectorAll('.sticky-note').forEach(n => {
+                n.classList.remove('expanded');
+            });
+            note.classList.add('expanded');
+        }
+
+        document.querySelectorAll('.close-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                btn.parentElement.classList.remove('expanded');
+            });
+        });
+    </script>
+</body>
+</html>
